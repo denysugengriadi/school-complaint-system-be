@@ -1,0 +1,52 @@
+// This is your Prisma schema file
+// Learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+datasource db {
+  provider = "postgresql"
+}
+generator client {
+  provider = "prisma-client-js"
+  // output   = "./generated"
+}
+
+model User {
+  id          Int       @id @default(autoincrement())
+  name        String
+  email       String    @unique
+  password    String
+  role        String
+
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+
+  reports         Report[] @relation("UserReports")
+  createdReports  Report[] @relation("CreatedBy")
+  updatedReports  Report[] @relation("UpdatedBy")
+
+  @@map("users")
+}
+
+model Report {
+  id            Int       @id @default(autoincrement())
+  title         String
+  description   String
+  image         String?
+  adminFeedback String? @map("admin_feedback")
+  adminImage    String? @map("admin_image")
+  type          String
+  status        String    @default("Pending")
+
+  userId        Int      @map("user_id")
+  user          User      @relation("UserReports", fields: [userId], references: [id])
+  createdBy     Int?     @map("created_by")
+  createdUser   User?     @relation("CreatedBy", fields: [createdBy], references: [id])
+  updatedBy     Int?     @map("updated_by")
+  updatedUser   User?     @relation("UpdatedBy", fields: [updatedBy], references: [id])
+
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+  deletedAt     DateTime? @map("deleted_at")
+
+  @@map("reports")
+}
